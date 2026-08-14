@@ -52,8 +52,8 @@
       "master",
       "orx/*"
     ],
-    "cleanup_status": "PENDING_BEFORE_RENAME",
-    "remote_legacy_refs_absent": false
+    "cleanup_status": "VERIFIED",
+    "remote_legacy_refs_absent": true
   },
-  "verified_at": null
+  "verified_at": "2026-08-14"
 }
