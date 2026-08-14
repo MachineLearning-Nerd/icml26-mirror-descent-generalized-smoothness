@@ -1,0 +1,6 @@
+.venv/
+.repro-venv/
+__pycache__/
+*.pyc
+outputs/*.tmp
+.trackio/runs/

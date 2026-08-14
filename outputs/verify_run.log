@@ -1,0 +1,94 @@
+
+==============================================================================
+CLAIM 6 (Proposition C.1): simplex l*-smoothness is constant, standard is O(n)
+==============================================================================
+  n=   4:  standard l2-link =    3.00  |  l* l1-link = 0.9999  |  ratio std/l* = 3.0
+  n=   8:  standard l2-link =    7.00  |  l* l1-link = 1.0000  |  ratio std/l* = 7.0
+  n=  16:  standard l2-link =   15.00  |  l* l1-link = 1.0000  |  ratio std/l* = 15.0
+  n=  32:  standard l2-link =   31.00  |  l* l1-link = 1.0000  |  ratio std/l* = 31.0
+  n=  64:  standard l2-link =   63.00  |  l* l1-link = 1.0000  |  ratio std/l* = 63.0
+  n= 128:  standard l2-link =  127.00  |  l* l1-link = 1.0000  |  ratio std/l* = 127.0
+  n= 256:  standard l2-link =  255.00  |  l* l1-link = 1.0000  |  ratio std/l* = 255.0
+  -> standard-link log-log slope = 1.059 (expect ~1, i.e. O(n)); l*-link slope = 0.000 (expect ~0, constant); exact n-1 match.
+
+==============================================================================
+CLAIM 1 (Definition 2.1): l*-smoothness inequality holds and is tighter than standard
+==============================================================================
+  l*-ratio   max = 0.585084  (must be <= 1; bound tight & valid)
+  standard   max = 0.481633  (looser by ~1/(n-1) at the gradient magnitudes seen)
+  instance constants: n=32, l_e==1 -> L=1, B(e_1,x0)=3.4657 (=log n)
+  hard instance: eig-range [1.0e-04,1.0e+00], cond=1.0e+04, L=1.000, c!=x0 (c[0]=0.102 vs 0.031)
+
+==============================================================================
+CLAIM 2 (Theorem 3.5): mirror descent O(1/T), avg & last iterate
+==============================================================================
+  MD eta=1                   bound gap<=C/T^1: max gap/bound = 0.0081  -> PASS
+      T=   25  gap=1.118e-03  bound=1.386e-01  ratio=0.008
+      T=   50  gap=2.390e-04  bound=6.931e-02  ratio=0.003
+      T=  100  gap=5.498e-05  bound=3.466e-02  ratio=0.002
+      T=  200  gap=1.315e-05  bound=1.733e-02  ratio=0.001
+      T=  400  gap=3.210e-06  bound=8.664e-03  ratio=0.000
+      T=  800  gap=7.925e-07  bound=4.332e-03  ratio=0.000
+      T= 1600  gap=1.968e-07  bound=2.166e-03  ratio=0.000
+  MD                         hard-instance slope = -1.791  (need <= -0.65 for O(1/T^1))  -> PASS
+
+==============================================================================
+CLAIM 3 (Theorem 3.7): accelerated mirror descent O(1/T^2)
+==============================================================================
+  AccMD eta=1                bound gap<=C/T^2: max gap/bound = 0.3776  -> PASS
+      T=   25  gap=2.094e-03  bound=5.545e-03  ratio=0.378
+      T=   50  gap=2.541e-04  bound=1.386e-03  ratio=0.183
+      T=  100  gap=3.654e-05  bound=3.466e-04  ratio=0.105
+      T=  200  gap=7.005e-06  bound=8.664e-05  ratio=0.081
+      T=  400  gap=1.782e-06  bound=2.166e-05  ratio=0.082
+      T=  800  gap=5.335e-07  bound=5.415e-06  ratio=0.099
+      T= 1600  gap=1.643e-07  bound=1.354e-06  ratio=0.121
+  AccMD                      hard-instance slope = -1.785  (need <= -1.65 for O(1/T^2))  -> PASS
+
+==============================================================================
+CLAIM 4 (Theorems 3.9 & 3.10): optimistic MD & mirror-prox O(1/T)
+==============================================================================
+  OMD eta=1/3                bound gap<=C/T^1: max gap/bound = 0.0614  -> PASS
+      T=   25  gap=2.553e-02  bound=4.159e-01  ratio=0.061
+      T=   50  gap=3.799e-03  bound=2.079e-01  ratio=0.018
+      T=  100  gap=6.819e-04  bound=1.040e-01  ratio=0.007
+      T=  200  gap=1.414e-04  bound=5.199e-02  ratio=0.003
+      T=  400  gap=3.187e-05  bound=2.599e-02  ratio=0.001
+      T=  800  gap=7.526e-06  bound=1.300e-02  ratio=0.001
+      T= 1600  gap=1.824e-06  bound=6.498e-03  ratio=0.000
+  OMD                        hard-instance slope = -1.638  (need <= -0.65 for O(1/T^1))  -> PASS
+  MirrorProx eta=1/2         bound gap<=C/T^1: max gap/bound = 0.0311  -> PASS
+      T=   25  gap=8.632e-03  bound=2.773e-01  ratio=0.031
+      T=   50  gap=1.404e-03  bound=1.386e-01  ratio=0.010
+      T=  100  gap=2.728e-04  bound=6.931e-02  ratio=0.004
+      T=  200  gap=5.928e-05  bound=3.466e-02  ratio=0.002
+      T=  400  gap=1.372e-05  bound=1.733e-02  ratio=0.001
+      T=  800  gap=3.287e-06  bound=8.664e-03  ratio=0.000
+      T= 1600  gap=8.029e-07  bound=4.332e-03  ratio=0.000
+  MirrorProx                 hard-instance slope = -1.748  (need <= -0.65 for O(1/T^1))  -> PASS
+
+==============================================================================
+CLAIM 5 (Theorem J.3): stochastic mirror descent O~(1/sqrt(t))
+==============================================================================
+  Stochastic MD (avg 16 seeds, hard instance): slope = -0.326 (expect ~-0.50); gap*sqrt(T) in [4.85e-02,9.13e-02] -> PASS
+
+==============================================================================
+NEGATIVE CONTROL: Euclidean GD is handcuffed by standard l=n-1; MD is dimension-free
+==============================================================================
+  n=   8: GD@step1 DIVERGES | GD@step1/(n-1) gap=2.45e-23 | MD@step1 gap=3.19e-06
+  n=  32: GD@step1 DIVERGES | GD@step1/(n-1) gap=4.80e-22 | MD@step1 gap=3.21e-06
+  n= 128: GD@step1 DIVERGES | GD@step1/(n-1) gap=8.06e-21 | MD@step1 gap=3.23e-06
+
+==============================================================================
+VERDICT SUMMARY
+==============================================================================
+  [PASS] c6_prop_C1
+  [PASS] c1_def_lstar
+  [PASS] c2_thm35_MD
+  [PASS] c3_thm37_AMD
+  [PASS] c4a_thm39_OMD
+  [PASS] c4b_thm310_MPROX
+  [PASS] c5_thmJ3_SMD
+
+  7/7 claims verified.
+  wrote outputs/verdict.json and outputs/rates.csv
