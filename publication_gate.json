@@ -1,0 +1,59 @@
+{
+  "schema_version": 2,
+  "paper_identifier": "j9aoIFr5aM",
+  "paper_title": "Mirror Descent Under Generalized Smoothness",
+  "authors": [
+    "Dingzhi Yu",
+    "Wei Jiang",
+    "Hongyi Tao",
+    "Yuanyu Wan",
+    "Lijun Zhang"
+  ],
+  "venue": "ICML 2026",
+  "arxiv": "2502.00753v4",
+  "audited_source_sha256": "1d6ecb7d9166f515ff43a2082dcae9ca74bc70fb73396a5199b96b1169f1fba8",
+  "evidence_release_gate": "PASSED",
+  "overall_status": "VERIFIED_SCOPED",
+  "strict_paper_claim_gate": "NOT_READY",
+  "claims_verified": 6,
+  "checked_subclaims": 7,
+  "claims_blocked": 0,
+  "claims_falsified": 0,
+  "claims_total": 6,
+  "claims": {
+    "C1": "VERIFIED_SCOPED_CONTRACT",
+    "C2": "VERIFIED_SCOPED_BOUND_AND_RATE",
+    "C3": "VERIFIED_SCOPED_BOUND_AND_RATE_PROXY",
+    "C4": "VERIFIED_SCOPED_TWO_THEOREM_UNITS",
+    "C5": "VERIFIED_SCOPED_STOCHASTIC_RATE",
+    "C6": "VERIFIED_SCOPED_SCALING"
+  },
+  "recorded_release": {
+    "source": "outputs/verdict.json and outputs/verify_run.log",
+    "command": "python repro/src/verify.py",
+    "runtime_note": "under five seconds on CPU according to the recorded status"
+  },
+  "publication": {
+    "status": "NOT_PUBLISHED",
+    "score_increase_claimed": false
+  },
+  "repository": {
+    "owner": "MachineLearning-Nerd",
+    "original_name": "icml26-repro-j9aoIFr5aM-mirror-descent-generalized-smoothness",
+    "target_name": "icml26-mirror-descent-generalized-smoothness",
+    "default_branch": "main"
+  },
+  "branch_policy": {
+    "expected_public_branch_count": 1,
+    "final_branches": [
+      "main"
+    ],
+    "legacy_refs_absent": [
+      "master",
+      "orx/*"
+    ],
+    "cleanup_status": "PENDING_BEFORE_RENAME",
+    "remote_legacy_refs_absent": false
+  },
+  "verified_at": null
+}

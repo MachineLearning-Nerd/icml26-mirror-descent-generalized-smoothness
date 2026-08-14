@@ -1,70 +1,94 @@
-# Evidence & Methods — Mirror Descent Under Generalized Smoothness (j9aoIFr5aM)
+# Evidence and methods — Mirror Descent Under Generalized Smoothness
 
-Clean-room numerical verification (numpy, CPU) of the six anchored claims of
-*Mirror Descent Under Generalized Smoothness* (Yu, Jiang, Tao, Wan, Zhang; arXiv 2502.00753).
+This document records the finite contracts behind the VERIFIED_SCOPED status. The source paper is
+[arXiv 2502.00753v4](https://arxiv.org/abs/2502.00753). The OpenReview identifier is
+j9aoIFr5aM.
 
 ## Setup
 
-All algorithms use the entropy distance-generating function ψ(x)=Σ xᵢ log xᵢ on the
-(n−1)-simplex, for which the prox-mapping (eq 6) P_y(g)=argmin⟨g,x⟩+B_ψ(x,y) has the closed
-form **x_i ∝ y_i · exp(−η g_i)** (renormalized). Implementations of MD (eq 8), accelerated MD
-(eq 10), optimistic MD (eq 12), mirror-prox (eq 14), stochastic MD (η_t=c/√t) are in
-`repro/src/mdgs.py`; the verification driver is `repro/src/verify.py`.
+All mirror algorithms use the entropy distance-generating function
+ψ(x) = Σᵢ xᵢ log xᵢ on the (n−1)-simplex. The prox map is implemented in
+repro/src/mdgs.py::entropy_prox as xi ∝ yi exp(−ηgi), followed by normalization. The same
+module contains mirror descent, accelerated mirror descent, optimistic mirror descent, mirror
+prox, stochastic mirror descent, and the quadratic instances. The single driver is
+repro/src/verify.py.
 
-## Instances
+The verifier writes three durable outputs:
 
-- **h_quad (Proposition C.1):** h(x)=½((1_n−e₁)·x)²=½x⊤A x, A=(1_n−e₁)(1_n−e₁)⊤. On ∆_n
-  the minimizer is e₁ and h*=0. The paper proves ℓ_b(·)≡n−1 (standard, ℓ₂) and ℓ_e(·)≡1 (ℓ∗, ℓ₁).
-  Exact constants: L=ℓ_e≡1, G=1−1/n, B(e₁,x₀)=log n.
-- **hard quadratic:** ½(x−c)⊤Q(x−c), Q=V·diag(linspace(1e-4,1,n))·V⊤, c a non-uniform interior
-  point — smooth convex, not strongly convex, used to read worst-case rates.
+- outputs/verdict.json — machine-readable pass flags and metrics.
+- outputs/rates.csv — fitted slopes for the rate checks.
+- outputs/verify_run.log — human-readable sections and per-grid values.
 
-## Per-claim evidence (all PASS)
+## Instances and controls
 
-**c1 — Definition 2.1 (ℓ∗-smoothness).** For h_quad, sampled 4000 (x,h) pairs and checked
-‖∇²f(x)h‖_∞ ≤ ℓ_e(‖∇f(x)‖_∞)·‖h‖₁ with ℓ_e≡1: max ratio = 0.585 ≤ 1 (bound valid and tight-ish).
-Standard ℓ₂ ratio is looser. ✅
+The Proposition C.1 quadratic is h(x) = 1/2 ((1n − e1)·x)² on the simplex. Its minimizer is e1,
+the generalized ℓ* link is 1, the standard Euclidean link is n−1, and the initial Bregman
+distance is log n.
 
-**c2 — Theorem 3.5 (mirror descent, O(1/T)).** MD with η=1/L=1 on h_quad: at every sampled
-T∈{25,…,1600}, gap_T ≤ B/(ηT)=log(n)/T (the literal theorem bound), max gap/bound=0.008. Hard
-instance slope −1.79 (≤ −0.65 ⇒ at least O(1/T)). ✅
+The hard rate instance is 1/2 (x−c)ᵀQ(x−c), where Q has eigenvalues from 10⁻⁴ to 1 and c is
+an interior Dirichlet point. It is smooth convex and intentionally ill-conditioned; it is used
+for finite rate fits, not as a universal lower-bound construction.
 
-**c3 — Theorem 3.7 (accelerated MD, O(1/T²)).** Accelerated MD on h_quad: gap_T ≤ B/T² holds,
-max gap/bound=0.378. Hard slope −1.79. ✅ (bound is the rigorous check; the 1/T² worst-case
-separation needs T≳√cond, not reached at n=32,T≤1600, but the bound holds with margin.)
+The negative control runs Euclidean projected gradient descent at dimension-free step 1, at the
+forced standard-smoothness step 1/(n−1), and mirror descent at step 1 for n = 8, 32, and 128.
+The dimension-free Euclidean step diverges while the forced step converges slowly and mirror
+descent remains stable.
 
-**c4 — Theorems 3.9 & 3.10 (optimistic MD & mirror-prox, O(1/T)).** OMD η=1/(3L): gap≤B/(ηT),
-max ratio 0.061, hard slope −1.64. Mirror-prox η=1/(2L): gap≤B/(ηT), max ratio 0.031, hard
-slope −1.75. ✅
+## Per-claim evidence
 
-**c5 — Theorem J.3 (stochastic MD, Õ(1/√t)).** Stochastic MD (η_t=c/√t, 16 seeds) on the hard
-quadratic with gradient noise σ: fitted slope −0.33, gap·√T bounded in [0.049,0.091]. ✅
+### C1 — Definition 2.1
 
-**c6 — Proposition C.1 (simplex).** Direct operator-norm computation across n∈{4,…,256}:
-standard ℓ₂ link = n−1 (log-log slope 1.06 ⇒ O(n)); ℓ∗ ℓ₁ link = 1 (slope 0.00 ⇒ constant);
-ratio std/ℓ∗ = n−1. Exact to machine precision. ✅
+The driver samples 4,000 Dirichlet points and 4,000 normalized directions for the constant
+Hessian of the simplex quadratic. It checks the ℓ*-smoothness inequality through the ratio
+‖Hh‖∞ / (‖h‖1 · 1). The maximum recorded ratio is 0.5850836654851589, so the finite sample
+satisfies the declared inequality contract.
 
-## Negative control (independent mechanism)
+This is a sample-based check of the implemented quadratic; it is not a proof for every function
+covered by the definition.
 
-Euclidean projected GD on h_quad with the **dimension-free step 1 diverges** (its standard
-smoothness constant is L=n−1>1), so it is forced to the n-dependent step 1/(n−1); mirror descent
-uses step 1 freely because ℓ∗-smoothness gives L=1 on the ℓ₁/entropy geometry. Verified for
-n∈{8,32,128}. This is the practical content of Proposition C.1 and the reason ℓ∗ matters.
+### C2 — Theorem 3.5
 
-## Reproduce
+Mirror descent uses η = 1 on the simplex quadratic and checks gap ≤ log(32)/T at
+T = 25, 50, 100, 200, 400, 800, and 1600. The maximum gap/bound ratio is
+0.008066324089763436. On the hard quadratic, the fitted finite slope is −1.7911289237090713.
 
-```
-cd papers/icml26-repro-j9aoIFr5aM-mirror-descent-generalized-smoothness
-uv venv --python 3.12 .venv && source .venv/bin/activate && uv pip install numpy
-python repro/src/verify.py     # writes outputs/{verdict.json,rates.csv,verify_run.log}
-```
+### C3 — Theorem 3.7
 
-## Scope & cost
+Accelerated mirror descent checks gap ≤ log(32)/T² on the same T grid. The maximum ratio is
+0.37755036819907845. The hard-instance finite slope is −1.7854984619103011. The literal bound
+is the primary contract; the hard slope is only a finite proxy and should not be read as an
+asymptotic exponent proof.
 
-| | This reproduction | Full replication |
-|---|---|---|
-| Scope | All 6 claims, clean-room, theorem-instance + bound checks + negative control | same (theory paper; no large experiments to replicate) |
-| Hardware | 4 vCPU CPU, numpy | same |
-| Time | < 5 s | same |
-| Cost | $0 | $0 |
-| Outcome | 7/7 checks PASS | — |
+### C4a and C4b — Theorems 3.9 and 3.10
+
+Optimistic mirror descent uses η = 1/3 and records maximum gap/bound ratio 0.06138036917469297
+with hard slope −1.6384054333780567. Mirror prox uses η = 1/2 and records maximum ratio
+0.031133158946870892 with hard slope −1.7477983010837417. Each method is checked independently
+through its own implementation in mdgs.py.
+
+### C5 — Theorem J.3
+
+Stochastic mirror descent uses ηt = 0.5/√t, gradient noise with σ equal to twice the initial
+hard-instance gradient norm, and 16 seeds. Across T = 50, 100, 200, 400, 800, and 1600, the
+fitted slope is −0.3256155158994396 and gap·√T stays in
+[0.048545419325239265, 0.0913104833095164]. This is a finite stochastic rate diagnostic.
+
+### C6 — Proposition C.1
+
+For n = 4, 8, 16, 32, 64, 128, and 256, the standard link is exactly n−1 and the empirical
+ℓ* link is at most 1. The fitted standard-link slope is 1.0593293452047723 and the ℓ*-link
+slope is 2.2322536713837383e−05. The negative control supplies an independent practical
+consequence of this dimension gap.
+
+## Scope boundary
+
+The suite does not reproduce author-provided data, figures, hardware experiments, or universal
+proofs. It does not establish that every algorithmic detail, step-size condition, norm, or
+asymptotic constant in the paper is covered. The paper record is now versioned as arXiv v4, while
+the original repository cited the unversioned identifier; the source-version relationship is
+recorded explicitly in SOURCE_MANIFEST.md.
+
+## Recorded cost
+
+The original status record reports a CPU-only NumPy run under five seconds. No GPU, paid compute,
+external dataset, or author code is required.

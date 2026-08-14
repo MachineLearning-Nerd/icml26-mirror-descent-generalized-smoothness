@@ -1,31 +1,47 @@
-# STATUS — j9aoIFr5aM Mirror Descent Under Generalized Smoothness
+# Status — Mirror Descent Under Generalized Smoothness
 
-**Owner:** loop12pt  ·  **arXiv:** 2502.00753  ·  **Points:** 6 claims / 12 pts  ·  **Tier:** cpu (de-risked: 6 public attempts, 3 full verdicts by others)
+**Audit date:** 2026-08-14
 
-## Current state: CORE VERIFICATION COMPLETE — 7/7 checks PASS
+**Owner and attribution:** MachineLearning-Nerd
 
-`python repro/src/verify.py` → `outputs/verify_run.log` + `outputs/verdict.json` + `outputs/rates.csv`.
+**Paper:** *Mirror Descent Under Generalized Smoothness*, arXiv 2502.00753v4, OpenReview j9aoIFr5aM
 
-| Claim | Theorem | Rate | Evidence | Result |
-|---|---|---|---|---|
-| c1 | Definition 2.1 (ℓ∗-smoothness) | — | inequality ‖∇²fh‖*≤ℓ(‖∇f‖*)‖h‖ holds; max ratio 0.585 ≤ 1 | ✅ |
-| c2 | Theorem 3.5 (mirror descent) | O(1/T) | bound gap≤B/(ηT) holds, max gap/bound=0.008; hard slope −1.79 | ✅ |
-| c3 | Theorem 3.7 (accelerated MD) | O(1/T²) | bound gap≤B/T² holds, max ratio=0.378; hard slope −1.79 | ✅ |
-| c4a | Theorem 3.9 (optimistic MD) | O(1/T) | bound gap≤B/(ηT), max ratio=0.061; hard slope −1.64 | ✅ |
-| c4b | Theorem 3.10 (mirror prox) | O(1/T) | bound gap≤B/(ηT), max ratio=0.031; hard slope −1.75 | ✅ |
-| c5 | Theorem J.3 (stochastic MD) | Õ(1/√t) | hard slope −0.33; gap·√T bounded | ✅ |
-| c6 | Proposition C.1 (simplex) | — | ℓ_std=n−1 (slope 1.06) vs ℓ∗=1 (slope 0.00), exact to machine precision | ✅ |
+**Scope:** 6 paper-level claims, 7 checked units, clean-room NumPy/CPU contracts
 
-**Negative control:** Euclidean GD with the dimension-free step 1 **diverges** (standard smoothness L=n−1), so it is forced to the n-dependent step 1/(n−1); MD uses step 1 freely because ℓ∗ gives L=1. This is the practical content of Prop C.1.
+## Current state
 
-## Instances (clean-room, numpy)
-- **h_quad** (Prop C.1): h(x)=½((1_n−e₁)·x)² on ∆_n. ℓ_e≡1 (ℓ₁), ℓ_b≡n−1 (ℓ₂). Minimizer e₁, h*=0. Exact constants L=1, B(e₁,x₀)=log n.
-- **hard**: ill-conditioned quadratic ½(x−c)⊤Q(x−c), eigs linspace(1e-4,1,n), c=Dirichlet interior, for worst-case rate slopes.
-- Algorithms: entropy-DGF prox-mapping (closed form), MD (eq 8), accelerated MD (eq 10), OMD (eq 12), mirror-prox (eq 14), stochastic MD (η_t=c/√t).
+The recorded verifier run passes all seven checked units for the declared finite protocols. The
+collection status is VERIFIED_SCOPED, not a universal proof verdict.
 
-## NEXT (publish gate)
-1. `trackio logbook open --title "Repro - Mirror Descent Under Generalized Smoothness"`; set `.trackio/metadata.json` tags `icml2026-repro`, `paper-j9aoIFr5aM`; pages index/6 claims/Methods/Negative controls/Conclusion.
-2. Capture: `trackio logbook run --page "Claims" -- uv run python repro/src/verify.py` (clean relative command).
-3. Pinned Conclusion exec summary + Scope&cost table; secret-scan.
-4. git init + GitHub repo `MachineLearning-Nerd/icml26-repro-j9aoIFr5aM-mirror-descent-generalized-smoothness`, push.
-5. `enqueue_backlog.py` → drain publishes; then `under_verdict`.
+| Unit | Paper target | Recorded result |
+| --- | --- | --- |
+| C1 | Definition 2.1 | PASS; maximum ℓ*-inequality ratio 0.585084 |
+| C2 | Theorem 3.5, mirror descent O(1/T) | PASS; bound ratio 0.008066, hard slope −1.791129 |
+| C3 | Theorem 3.7, accelerated O(1/T²) | PASS; bound ratio 0.377550, hard slope −1.785498 |
+| C4a | Theorem 3.9, optimistic MD O(1/T) | PASS; bound ratio 0.061380, hard slope −1.638405 |
+| C4b | Theorem 3.10, mirror prox O(1/T) | PASS; bound ratio 0.031133, hard slope −1.747799 |
+| C5 | Theorem J.3, stochastic MD Õ(1/√t) | PASS; slope −0.325616, 16 seeds |
+| C6 | Proposition C.1, simplex scaling | PASS; standard n−1 versus ℓ* 1, dimensions 4–256 |
+
+## Gates
+
+- Evidence-release gate: PASSED.
+- Strict paper-level claim gate: NOT_READY; finite samples, finite T grids, and rate fits cannot
+  replace universal proofs.
+- Claims marked blocked: 0 for the declared contracts.
+- Claims marked falsified: 0 for the declared contracts.
+- External publication: NOT_PUBLISHED; no judge score or score increase is claimed.
+- Runtime: the recorded CPU run completed in under five seconds with NumPy only.
+
+## Reproduce
+
+~~~bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install numpy
+python repro/src/verify.py
+~~~
+
+The command writes outputs/verdict.json and outputs/rates.csv, and prints
+outputs/verify_run.log-equivalent output to the terminal. See AUDIT_REPORT.md and
+docs/EVIDENCE.md for the scope boundary.
